@@ -1,3 +1,6 @@
+//go:build linux
+
+// Package main implements a policy-based routing (PBR) tool for Linux.
 package main
 
 import (
@@ -118,14 +121,16 @@ func managePBR(add bool, src, dst *net.IPNet, gw net.IP, table int) {
 }
 
 // listPBRRules displays current PBR settings in a table format
-func listPBRRules(tableID int) {
+func listPBRRules(_ int) {
 	rules, err := netlink.RuleList(netlink.FAMILY_V4)
 	if err != nil {
 		log.Fatalf("Failed to fetch rules: %v", err)
 	}
 
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 3, ' ', 0)
-	fmt.Fprintln(w, "PRIORITY\tSOURCE\tDESTINATION\tTABLE\tGATEWAY")
+	if _, err := fmt.Fprintln(w, "PRIORITY\tSOURCE\tDESTINATION\tTABLE\tGATEWAY"); err != nil {
+		log.Printf("Warning: failed to write header: %v", err)
+	}
 
 	found := false
 	for _, r := range rules {
@@ -143,14 +148,18 @@ func listPBRRules(tableID int) {
 				dstStr = r.Dst.String()
 			}
 
-			fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%s\n", r.Priority, srcStr, dstStr, r.Table, gateway)
+			if _, err := fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%s\n", r.Priority, srcStr, dstStr, r.Table, gateway); err != nil {
+				log.Printf("Warning: failed to write rule: %v", err)
+			}
 		}
 	}
 
 	if !found {
 		fmt.Println("No active PBR rules found.")
 	} else {
-		w.Flush()
+		if err := w.Flush(); err != nil {
+			log.Printf("Warning: failed to flush output: %v", err)
+		}
 	}
 }
 
