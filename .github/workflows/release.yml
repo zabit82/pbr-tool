@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build and Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          check-latest: true
+          
+      - name: Build binaries
+        run: |
+          GOOS=linux GOARCH=amd64 go build -o pbr-tool-linux-amd64 main.go
+          GOOS=linux GOARCH=arm64 go build -o pbr-tool-linux-arm64 main.go
+          
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            pbr-tool-linux-amd64
+            pbr-tool-linux-arm64
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
