@@ -11,16 +11,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          # If 1.25.1 fails to match in older setup-go, we could use a fixed string, 
+          # If 1.25.1 fails to match in older setup-go, we could use a fixed string,
           # but typically reading go.mod configures the latest available matching go.
-          go-version-file: 'go.mod'
-          
+          go-version-file: "go.mod"
+
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v9
         with:
           version: latest
           # Optionally specifying args to increase timeout (default is 3m)
