@@ -11,6 +11,22 @@ A simple command-line tool for managing Policy-Based Routing (PBR) rules on Linu
 
 ## Installation
 
+### Option 1: Install Script (Linux)
+
+You can download and install the latest compiled release directly to `/usr/local/bin` by running the installation script.
+
+If you have cloned the repository, simply run:
+```bash
+./install.sh
+```
+
+Or you can download and run it directly with curl:
+```bash
+curl -sL https://raw.githubusercontent.com/zabit82/pbr-tool/main/install.sh | bash
+```
+
+### Option 2: Build from Source
+
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
